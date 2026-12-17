@@ -17,7 +17,7 @@ public class Evaluation {
     private String metric;
 
     @Column(name = "metric_value")
-    private double value;
+    private Double value;
 
     private String datasetName;
     private String comment;

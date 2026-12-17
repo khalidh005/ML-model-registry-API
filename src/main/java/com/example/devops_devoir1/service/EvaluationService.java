@@ -51,6 +51,7 @@ public class EvaluationService {
         return id;
     }
 
+    // Vérifie les champs obligatoires
     private void checkRequired(Evaluation e) {
         if (e.getAuthor() == null || e.getModel() == null
                 || e.getMetric() == null || e.getMetric().isBlank()
