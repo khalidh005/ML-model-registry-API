@@ -13,8 +13,11 @@ import java.time.LocalDateTime;
 @Service
 public class EvaluationService {
 
-    @Autowired
-    private EvaluationDao evaluationDao;
+    private final EvaluationDao evaluationDao;
+
+    public EvaluationService(EvaluationDao evaluationDao) {
+        this.evaluationDao = evaluationDao;
+    }
 
     private Pageable byDate(int page, int size) {
         return PageRequest.of(page, size, Sort.by("publishDate").descending());

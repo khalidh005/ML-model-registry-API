@@ -15,7 +15,11 @@ import java.util.Objects;
 @Service
 public class ModelService {
 
-    @Autowired private ModelDao modelDao;
+    private final ModelDao modelDao;
+
+    public ModelService(ModelDao modelDao) {
+        this.modelDao = modelDao;
+    }
 
     private Pageable byDate(int page, int size) {
         return PageRequest.of(page, size, Sort.by("publishDate").descending());
