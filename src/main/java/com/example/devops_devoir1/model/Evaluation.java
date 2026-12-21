@@ -1,13 +1,18 @@
 package com.example.devops_devoir1.model;
 
+import com.example.devops_devoir1.dto.EvaluationCreate;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.Instant;
 
 @Entity
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Evaluation {
 
     @Id
@@ -15,43 +20,28 @@ public class Evaluation {
     private String id;
 
     private String metric;
-
     @Column(name = "metric_value")
     private Double value;
-
     private String datasetName;
     private String comment;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "author_id")
-    private User author;
+    private String author_id;
 
     private String model;
 
     @Column(updatable = false)
     private String publishDate;
 
-    public Evaluation() {}
 
-    public Evaluation(String id,  String metric, double value, String datasetName, String comment, User author, String model, String publishDate) {
-        this.id = id;
-        this.metric = metric;
-        this.value = value;
-        this.datasetName = datasetName;
-        this.comment = comment;
-        this.author = author;
-        this.model = model;
-        this.publishDate = publishDate;
-    }
-
-    public Evaluation(String metric, double value, String datasetName,
-                      String comment, User author, String model) {
-        this.metric = metric;
-        this.value = value;
-        this.datasetName = datasetName;
-        this.comment = comment;
-        this.author = author;
-        this.model = model;
+    public Evaluation(EvaluationCreate evaluationCreate) {
+        this.metric = evaluationCreate.getMetric();
+        this.value = evaluationCreate.getValue();
+        this.datasetName = evaluationCreate.getDatasetName();
+        this.comment = evaluationCreate.getComment();
+        this.author_id = evaluationCreate.getAuthor();
+        this.model = evaluationCreate.getModel();
     }
 
     @PrePersist
@@ -69,7 +59,7 @@ public class Evaluation {
                 ", value=" + value +
                 ", datasetName='" + datasetName + '\'' +
                 ", comment='" + comment + '\'' +
-                ", author=" + author +
+                ", author=" + author_id +
                 ", model='" + model + '\'' +
                 ", publishDate='" + publishDate + '\'' +
                 '}';

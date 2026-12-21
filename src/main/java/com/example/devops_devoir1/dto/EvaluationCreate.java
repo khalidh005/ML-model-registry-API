@@ -1,63 +1,41 @@
 package com.example.devops_devoir1.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class EvaluationCreate {
 
-    @NotBlank
     @Pattern(regexp = "accuracy|f1|auc|rmse|mae",
             message = "metric must be accuracy, f1, auc, rmse or mae")
     private String metric;
 
-    @NotNull
     @PositiveOrZero
+    @Max(1)
     private Double value;
 
-    @NotBlank
     @Size(min = 2, max = 100)
     private String datasetName;
 
-    @NotBlank
     @Size(min = 2, max = 500)
     private String comment;
 
-    @NotBlank
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "owner_id")
     private String author;
 
-    @NotBlank
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "model_id")
     private String model;
-
-
-    public EvaluationCreate() {
-    }
-
-    public EvaluationCreate(String metric, Double value, String datasetName,
-                            String comment, String author, String model) {
-        this.metric = metric;
-        this.value = value;
-        this.datasetName = datasetName;
-        this.comment = comment;
-        this.author = author;
-        this.model = model;
-    }
-
-
-    @JsonIgnore
-    @AssertTrue(message = "value must be between 0 and 1 for accuracy, f1 and auc")
-    public boolean isValueInRange() {
-        if (metric == null || value == null) {
-            return true; // déjà signalé par les autres annotations
-        }
-        return switch (metric) {
-            case "accuracy", "f1", "auc" -> value <= 1.0;
-            default -> true;
-        };
-    }
 
 
     @Override
@@ -67,8 +45,8 @@ public class EvaluationCreate {
                 ", value=" + value +
                 ", datasetName='" + datasetName + '\'' +
                 ", comment='" + comment + '\'' +
-                ", author='" + author + '\'' +
-                ", model='" + model + '\'' +
+                ", author id='" + author + '\'' +
+                ", model id='" + model + '\'' +
                 '}';
     }
 }

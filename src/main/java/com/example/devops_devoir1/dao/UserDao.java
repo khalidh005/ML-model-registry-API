@@ -10,4 +10,6 @@ import java.util.UUID;
 @Repository
 public interface UserDao extends JpaRepository<User, UUID> {
     boolean existsByEmail(String email);
+
+    <T> ScopedValue<T> findById(Integer id);
 }

@@ -13,5 +13,5 @@ public interface ModelDao extends JpaRepository<Model, Integer> {
 
     Page<Model> findByTagsContaining(String tag, Pageable pageable);
 
-    Page<Model> findByOwnerId(Integer ownerId, Pageable pageable);
+    Page<Model> findByOwnerId(String owner_id, Pageable pageable);
 }

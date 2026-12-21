@@ -1,7 +1,11 @@
 package com.example.devops_devoir1.controller;
 
+import com.example.devops_devoir1.dto.EvaluationCreate;
+import com.example.devops_devoir1.dto.ModelCreate;
 import com.example.devops_devoir1.model.Evaluation;
+import com.example.devops_devoir1.model.Model;
 import com.example.devops_devoir1.service.EvaluationService;
+import com.example.devops_devoir1.service.ModelService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -14,39 +18,34 @@ public class EvaluationController {
     @Autowired
     private EvaluationService evaluationService;
 
-    // Liste : toutes les évaluations
+
     @GetMapping
-    public Page<Evaluation> getAll(@RequestParam(defaultValue = "0") int page,
-                                   @RequestParam(defaultValue = "10") int size) {
+    public Page<Evaluation> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
         return evaluationService.getAll(page, size);
     }
 
-    // Liste par utilisateur
-    @GetMapping("/user/{authorId}")
-    public Page<Evaluation> getByAuthor(@PathVariable Integer authorId,
-                                        @RequestParam(defaultValue = "0") int page,
-                                        @RequestParam(defaultValue = "10") int size) {
-        return evaluationService.getByAuthor(authorId, page, size);
+    @GetMapping("/owner/{id}")
+    public Evaluation getEvaluationByModelId(@PathVariable Integer id, int page, int size) {
+        return (Evaluation) evaluationService.getEvaluationByModelId(id, page, size);
     }
 
-    // Liste par modèle
-    @GetMapping("/model/{modelId}")
-    public Page<Evaluation> getByModel(@PathVariable Integer modelId,
-                                       @RequestParam(defaultValue = "0") int page,
-                                       @RequestParam(defaultValue = "10") int size) {
-        return evaluationService.getByModel(modelId, page, size);
+    @GetMapping("/{tag}")
+    public Evaluation getEvaluationByAuthorId(@PathVariable Integer id, int page, int size) {
+        return (Evaluation) evaluationService.getEvaluationByAuthorId(id, page, size);
     }
 
-    // Création
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Evaluation create(@RequestBody Evaluation evaluation) {
-        return evaluationService.createEvaluation(evaluation);
+    public Evaluation createEvaluation(@RequestBody EvaluationCreate evaluationCreate) {
+        return evaluationService.createEvaluation(evaluationCreate);
     }
 
-    // Suppression
+
     @DeleteMapping("/{id}")
-    public Integer delete(@PathVariable Integer id) {
-        return evaluationService.deleteEvaluation(id);
+    public void deleteAuthor(@PathVariable int id) {
+        evaluationService.deleteEvaluation(id);
     }
+
+
 }

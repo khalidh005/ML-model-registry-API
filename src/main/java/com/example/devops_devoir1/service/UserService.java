@@ -5,86 +5,90 @@ import com.example.devops_devoir1.dto.*;
 import com.example.devops_devoir1.exception.BodyNotValidException;
 import com.example.devops_devoir1.exception.ResourceNotFoundException;
 import com.example.devops_devoir1.model.Location;
+import com.example.devops_devoir1.model.Model;
 import com.example.devops_devoir1.model.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
+@Transactional
 public class UserService {
 
+    @Autowired private UserDao userDao;
 
-    private final UserDao userDao;
-
-    public UserService(UserDao userDao) {
-        this.userDao = userDao;
+    private Pageable byDate(int page, int size) {
+        return PageRequest.of(page, size, Sort.by("publishDate").descending());
     }
 
-    @Transactional(readOnly = true)
-    public ListResponse<UserPreview> findAll(int page, int limit) {
-        Pageable pageable = PageRequest.of(page - 1, limit, Sort.by(Sort.Direction.DESC, "registerDate"));
-        return ListResponse.of(userDao.findAll(pageable), page, limit, UserPreview::from);
+    // Liste : utilisateurs triés par date d'inscription, avec pagination.
+    public Page<User> getAll(int page, int size) {
+
+        return userDao.findAll(byDate(page, size));
     }
 
-    @Transactional(readOnly = true)
-    public UserFull get(UUID id) {
-        return UserFull.from(find(id));
+
+    // Consultation : données complètes d'un utilisateur par son id.
+    public User getUserById(Integer id) {
+        return (User) userDao.findById(id).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Model not found"));
     }
 
-    @Transactional
-    public UserFull create(UserCreate body) {
-        if (userDao.existsByEmail(body.getEmail())) {
-            throw new BodyNotValidException("email : cet email est déjà utilisé");
+    // Création : retourne l'utilisateur créé. firstName, lastName et email sont obligatoires.
+    public User createUser(User user) {
+        if (user.getId() == null) {
+            throw badRequest("id is required");
         }
-        User user = new User();
-        user.setTitle(body.getTitle() == null ? "" : body.getTitle());
-        user.setFirstName(body.getFirstName());
-        user.setLastName(body.getLastName());
-        user.setEmail(body.getEmail());
-        user.setOrganization(body.getOrganization());
-        user.setDateOfBirth(body.getDateOfBirth());
-        user.setPhone(body.getPhone());
-        user.setPicture(body.getPicture());
-        if (body.getLocation() != null) {
-            Location location = new Location();
-            body.getLocation().applyTo(location);
-            user.setLocation(location);
-        }
-        return UserFull.from(userDao.save(user));
+        checkRequired(user);
+        user.setId(null);
+        return userDao.save(user);
     }
 
+    // Mise à jour : retourne  l'utilisateur mis à jour. La modification de email est interdite.
     @Transactional
-    public UserFull update(UUID id, UserUpdate body) {
-        User user = find(id);
-        if (body.getTitle() != null) user.setTitle(body.getTitle());
-        if (body.getFirstName() != null) user.setFirstName(body.getFirstName());
-        if (body.getLastName() != null) user.setLastName(body.getLastName());
-        if (body.getOrganization() != null) user.setOrganization(body.getOrganization());
-        if (body.getDateOfBirth() != null) user.setDateOfBirth(body.getDateOfBirth());
-        if (body.getPhone() != null) user.setPhone(body.getPhone());
-        if (body.getPicture() != null) user.setPicture(body.getPicture());
-        if (body.getLocation() != null) {
-            Location location = user.getLocation() != null ? user.getLocation() : new Location();
-            body.getLocation().applyTo(location);
-            user.setLocation(location);
+    public User updateUser(Integer id, User user) {
+        User existing = getUserById(id);
+        if (user.getId() != null &&
+                !Objects.equals(user.getId(), existing.getId())) {
+            throw badRequest("owner cannot be modified");
         }
-        return UserFull.from(userDao.save(user));
+        checkRequired(user);
+        existing.setTitle(user.getTitle());
+        existing.setFirstName(user.getFirstName());
+        existing.setLastName(user.getLastName());
+        existing.setOrganization(user.getOrganization());
+        existing.setDateOfBirth(user.getDateOfBirth());
+        existing.setRegisterDate(user.getRegisterDate());
+        existing.setPhone(user.getPhone());
+        existing.setPicture(user.getPicture());
     }
 
-    /** Supprime l'utilisateur ainsi que ses modèles et ses évaluations (cascade). */
-    @Transactional
-    public UUID delete(UUID id) {
-        User user = find(id);
-        userDao.delete(user);
+    // Suppression : retourne l'id de l'utilisateur supprimé.
+    public Integer deleteUser(Integer id) {
+        userDao.delete(getUserById(id));
         return id;
     }
 
-    private User find(UUID id) {
-        return userDao.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur " + id + " introuvable"));
+    private void checkRequired(User u) {
+        if (isBlank(u.getFirstName()) || isBlank(u.getLastName()) || isBlank(u.getEmail())) {
+            throw badRequest("firstname, lastname and email are required");
+        }
+    }
+
+    private boolean isBlank(String s) {
+        return s == null || s.isBlank();
+    }
+
+    private ResponseStatusException badRequest(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
 }

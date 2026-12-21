@@ -1,9 +1,13 @@
 package com.example.devops_devoir1.dto;
 
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.validator.constraints.URL;
 
@@ -12,6 +16,8 @@ import java.util.List;
 
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class ModelCreate {
 
     @Size(min = 3, max = 50)
@@ -28,8 +34,8 @@ public class ModelCreate {
             message = "version must look like 1.0.0")
     private String version;
 
-    @Size(min = 6, max = 200)
     @URL
+    @Size(min = 6, max = 200)
     private String artifactUrl;
 
     @PositiveOrZero
@@ -37,22 +43,10 @@ public class ModelCreate {
 
     private List<String> tags = new ArrayList<>();
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "owner_id")
     private String owner;
 
-    public ModelCreate() {
-    }
-
-    public ModelCreate(String name, String description, String framework, String version,
-                       String artifactUrl, int downloads, List<String> tags, String owner) {
-        this.name = name;
-        this.description = description;
-        this.framework = framework;
-        this.version = version;
-        this.artifactUrl = artifactUrl;
-        this.downloads = downloads;
-        setTags(tags);
-        this.owner = owner;
-    }
 
     public void setTags(List<String> tags) {
         this.tags = tags == null ? new ArrayList<>() : new ArrayList<>(tags);

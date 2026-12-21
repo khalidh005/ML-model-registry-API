@@ -1,10 +1,13 @@
 package com.example.devops_devoir1.dto;
 
-import com.example.devops_devoir1.model.Model;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.apache.catalina.User;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,24 +15,31 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 public class ModelPreview {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
+
+    @Size(min = 3, max = 50)
     private String name;
-    private String description; // aperçu : 50 caractères max
+
+    @Size(min = 6, max = 50)
+    private String description;
+
     private String framework;
     private String version;
-    private int downloads;
+    private int downloads = 0;
     private List<String> tags = new ArrayList<>();
     private String publishDate;
-    private User owner;
+    private UserPreview owner;
 
-    public ModelPreview(String id, String name, String description, String framework,
-                        String version, int downloads, List<String> tags,
-                        String publishDate, User owner) {
-        this.id = id;
+
+    public ModelPreview(String name, String description, String framework, String version,
+                        int downloads, List<String> tags, String publishDate, UserPreview owner) {
         this.name = name;
-        setDescription(description);
+        this.description = description;
         this.framework = framework;
         this.version = version;
         this.downloads = downloads;
@@ -38,16 +48,17 @@ public class ModelPreview {
         this.owner = owner;
     }
 
-    public static ModelPreview from(Model m) {
-        User owner = new User(m.getOwner().getId(), m.getOwner().getUsername());
-        return new ModelPreview(m.getId(), m.getName(), m.getDescription(),
-                m.getFramework(), m.getVersion(), m.getDownloads(), m.getTags(),
-                m.getPublishDate(), owner);
-    }
-
-    public void setDescription(String description) {
-        this.description = description != null && description.length() > 50
-                ? description.substring(0, 50)
-                : description;
+    @Override
+    public String toString() {
+        return "Model{" +
+                "id='" + id + '\'' +
+                ", name='" + name + '\'' +
+                ", description=" + description +
+                ", framework='" + framework + '\'' +
+                ", version='" + version + '\'' +
+                ", downloads='" + downloads + '\'' +
+                ", publishDate='" + publishDate + '\'' +
+                ", owner='" + owner + '\'' +
+                '}';
     }
 }

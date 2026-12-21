@@ -1,6 +1,7 @@
 package com.example.devops_devoir1.service;
 
 import com.example.devops_devoir1.dao.ModelDao;
+import com.example.devops_devoir1.dto.ModelCreate;
 import com.example.devops_devoir1.model.Model;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
@@ -13,13 +14,11 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Service
+@Transactional
 public class ModelService {
 
-    private final ModelDao modelDao;
+    @Autowired private ModelDao modelDao;
 
-    public ModelService(ModelDao modelDao) {
-        this.modelDao = modelDao;
-    }
 
     private Pageable byDate(int page, int size) {
         return PageRequest.of(page, size, Sort.by("publishDate").descending());
@@ -31,12 +30,12 @@ public class ModelService {
     }
 
     // Liste par utilisateur : modèles d'un utilisateur, triés par date de publication, avec pagination.
-    public Page<Model> getByUser(Integer ownerId, int page, int size) {
+    public Page<Model> getModelByOwnerId(String ownerId, int page, int size) {
         return modelDao.findByOwnerId(ownerId, byDate(page, size));
     }
 
     // Liste par tag : modèles associés à un tag, triés par date de publication, avec pagination.
-    public Page<Model> getByTag(String tag, int page, int size) {
+    public Page<Model> getModelByTag(String tag, int page, int size) {
         return modelDao.findByTagsContaining(tag, byDate(page, size));
     }
 
@@ -47,15 +46,12 @@ public class ModelService {
     }
 
     // Création : retourne le modèle créé. owner, name, framework et version sont obligatoires.
-    public Model createModel(Model model) {
+    public Model createModel(ModelCreate model) {
         if (model.getOwner() == null) {
             throw badRequest("owner is required");
         }
         checkRequired(model);
-        model.setId(null); // l'id sera généré
-        model.setDownloads(0);
-        model.setPublishDate(LocalDateTime.now().toString());
-        return modelDao.save(model);
+        return modelDao.save(new Model(model));
     }
 
     // Mise à jour : retourne le modèle mis à jour. La modification de owner est interdite.
@@ -80,6 +76,12 @@ public class ModelService {
     public Integer deleteModel(Integer id) {
         modelDao.delete(getModelById(id));
         return id;
+    }
+
+    private void checkRequired(ModelCreate m) {
+        if (isBlank(m.getName()) || isBlank(m.getFramework()) || isBlank(m.getVersion())) {
+            throw badRequest("name, framework and version are required");
+        }
     }
 
     private void checkRequired(Model m) {

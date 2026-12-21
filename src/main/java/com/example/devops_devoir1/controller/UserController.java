@@ -1,53 +1,48 @@
 package com.example.devops_devoir1.controller;
 
 import com.example.devops_devoir1.dto.*;
+import com.example.devops_devoir1.model.Model;
+import com.example.devops_devoir1.model.User;
 import com.example.devops_devoir1.service.UserService;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/users")
 @Validated
 public class UserController {
 
-    private final UserService service;
-
-    public UserController(UserService service) {
-        this.service = service;
-    }
+    @Autowired
+    private UserService userService;
 
     @GetMapping
-    public ListResponse<UserPreview> list(
-            @RequestParam(defaultValue = "1") @Min(1) int page,
-            @RequestParam(defaultValue = "10") @Min(1) @Max(100) int limit) {
-        return service.findAll(page, limit);
+    public Page<User> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return userService.getAll(page, size);
     }
 
+
     @GetMapping("/{id}")
-    public UserFull get(@PathVariable UUID id) {
-        return service.get(id);
+    public User getUserById(@PathVariable Integer id) {
+        return userService.getUserById(id);
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public UserFull create(@Valid @RequestBody UserCreate body) {
-        return service.create(body);
+    public User createAuthor(@RequestBody User user) {
+        return userService.createUser(user);
     }
 
-    @PatchMapping("/{id}")
-    public UserFull update(@PathVariable UUID id, @Valid @RequestBody UserUpdate body) {
-        return service.update(id, body);
+    @PutMapping("/{id}")
+    public User updateUser(@PathVariable int id, @RequestBody User user) {
+        return userService.updateUser(id, user);
     }
 
     @DeleteMapping("/{id}")
-    public Map<String, UUID> delete(@PathVariable UUID id) {
-        return Map.of("id", service.delete(id));
+    public void deleteAuthor(@PathVariable int id) {
+        userService.deleteUser(id);
     }
 }
