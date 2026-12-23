@@ -1,6 +1,7 @@
 package com.example.devops_devoir1.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -23,7 +24,7 @@ public class User {
     private String id;
 
     @Pattern(regexp = "mr|miss|dr|")
-    private String title = "";
+    private String title;
 
     @Size(min = 2, max = 50)
     private String firstName;
@@ -40,30 +41,17 @@ public class User {
     @PastOrPresent
     private LocalDate dateOfBirth;
 
+    @Column(updatable = false)
     private String registerDate;
     private String phone;
 
     @URL
     private String picture;
 
+    @Valid
     @Embedded
     private Location location;
 
-
-    public User(String title, String firstName, String lastName, String email,
-                String organization, LocalDate dateOfBirth, String registerDate, String phone,
-                String picture, Location location) {
-        this.title = title;
-        this.firstName = firstName;
-        this.lastName = firstName;
-        this.email = email;
-        this.organization = organization;
-        this.dateOfBirth = dateOfBirth;
-        this.registerDate = registerDate;
-        this.phone = phone;
-        this.picture = picture;
-        this.location = location;
-    }
 
     @PrePersist
     public void onCreate() {

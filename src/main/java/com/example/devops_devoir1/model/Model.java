@@ -1,6 +1,7 @@
 package com.example.devops_devoir1.model;
 
 import com.example.devops_devoir1.dto.ModelCreate;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -42,20 +43,23 @@ public class Model {
     @ElementCollection(fetch = FetchType.EAGER)
     private List<String> tags = new ArrayList<>();
 
+    @Column(updatable = false)
     private String publishDate;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "owner_id")
+    @JsonIgnoreProperties({"email", "organization", "dateOfBirth", "registerDate", "phone", "location"})
     private User owner;
 
 
-    public Model(ModelCreate modelCreate) {
+    public Model(ModelCreate modelCreate, User owner) {
         this.name = modelCreate.getName();
         this.description = modelCreate.getDescription();
         this.framework = modelCreate.getFramework();
         this.version = modelCreate.getVersion();
         this.artifactUrl = modelCreate.getArtifactUrl();
-        this.tags = tags == null ? new ArrayList<>() : new ArrayList<>(modelCreate.getTags());;
+        this.tags = modelCreate.getTags() == null ? new ArrayList<>() : new ArrayList<>(modelCreate.getTags());
+        this.owner = owner;
     }
 
     @PrePersist

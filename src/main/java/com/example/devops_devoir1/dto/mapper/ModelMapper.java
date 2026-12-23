@@ -1,11 +1,16 @@
 package com.example.devops_devoir1.dto.mapper;
 
-import org.springframework.web.bind.annotation.Mapping;
+import com.example.devops_devoir1.dto.ModelPreview;
+import com.example.devops_devoir1.model.Model;
 
-@Mapper(componentModel = "spring")
 public interface ModelMapper {
 
-    ModelMapper INSTANCE = Mappers.getMapper(ModelMapper.class);
-
-    @Mapping(target = "owner", source = "User")
+    static ModelPreview toPreview(Model m) {
+        String description = m.getDescription();
+        if (description != null && description.length() > 50) {
+            description = description.substring(0, 50);
+        }
+        return new ModelPreview(m.getId(), m.getName(), description, m.getFramework(), m.getVersion(),
+                m.getDownloads(), m.getTags(), m.getPublishDate(), UserMapper.toPreview(m.getOwner()));
+    }
 }

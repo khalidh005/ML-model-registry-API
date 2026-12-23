@@ -1,10 +1,10 @@
 package com.example.devops_devoir1.service;
 
+import com.example.devops_devoir1.dao.EvaluationDao;
+import com.example.devops_devoir1.dao.ModelDao;
 import com.example.devops_devoir1.dao.UserDao;
-import com.example.devops_devoir1.dto.*;
 import com.example.devops_devoir1.exception.BodyNotValidException;
 import com.example.devops_devoir1.exception.ResourceNotFoundException;
-import com.example.devops_devoir1.model.Location;
 import com.example.devops_devoir1.model.Model;
 import com.example.devops_devoir1.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,83 +12,88 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Objects;
-import java.util.UUID;
+import java.time.LocalDate;
 
 @Service
 @Transactional
 public class UserService {
 
     @Autowired private UserDao userDao;
+    @Autowired private ModelDao modelDao;
+    @Autowired private EvaluationDao evaluationDao;
 
-    private Pageable byDate(int page, int size) {
-        return PageRequest.of(page, size, Sort.by("publishDate").descending());
+    private Pageable byDate(int page, int limit) {
+        return PageRequest.of(page, limit, Sort.by("registerDate").descending());
     }
 
     // Liste : utilisateurs triés par date d'inscription, avec pagination.
-    public Page<User> getAll(int page, int size) {
-
-        return userDao.findAll(byDate(page, size));
+    public Page<User> getAll(int page, int limit) {
+        return userDao.findAll(byDate(page, limit));
     }
 
-
     // Consultation : données complètes d'un utilisateur par son id.
-    public User getUserById(Integer id) {
-        return (User) userDao.findById(id).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Model not found"));
+    public User getUserById(String id) {
+        return userDao.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("User not found"));
     }
 
     // Création : retourne l'utilisateur créé. firstName, lastName et email sont obligatoires.
     public User createUser(User user) {
-        if (user.getId() == null) {
-            throw badRequest("id is required");
-        }
         checkRequired(user);
+        checkDateOfBirth(user);
+        if (userDao.existsByEmail(user.getEmail())) {
+            throw new BodyNotValidException("email already used");
+        }
         user.setId(null);
         return userDao.save(user);
     }
 
-    // Mise à jour : retourne  l'utilisateur mis à jour. La modification de email est interdite.
-    @Transactional
-    public User updateUser(Integer id, User user) {
+    // Mise à jour : seuls les champs envoyés sont modifiés. La modification de email est interdite.
+    public User updateUser(String id, User user) {
         User existing = getUserById(id);
-        if (user.getId() != null &&
-                !Objects.equals(user.getId(), existing.getId())) {
-            throw badRequest("owner cannot be modified");
+        if (user.getEmail() != null) {
+            throw new BodyNotValidException("email cannot be modified");
         }
-        checkRequired(user);
-        existing.setTitle(user.getTitle());
-        existing.setFirstName(user.getFirstName());
-        existing.setLastName(user.getLastName());
-        existing.setOrganization(user.getOrganization());
-        existing.setDateOfBirth(user.getDateOfBirth());
-        existing.setRegisterDate(user.getRegisterDate());
-        existing.setPhone(user.getPhone());
-        existing.setPicture(user.getPicture());
+        checkDateOfBirth(user);
+        if (user.getTitle() != null) existing.setTitle(user.getTitle());
+        if (user.getFirstName() != null) existing.setFirstName(user.getFirstName());
+        if (user.getLastName() != null) existing.setLastName(user.getLastName());
+        if (user.getOrganization() != null) existing.setOrganization(user.getOrganization());
+        if (user.getDateOfBirth() != null) existing.setDateOfBirth(user.getDateOfBirth());
+        if (user.getPhone() != null) existing.setPhone(user.getPhone());
+        if (user.getPicture() != null) existing.setPicture(user.getPicture());
+        if (user.getLocation() != null) existing.setLocation(user.getLocation());
+        return userDao.save(existing);
     }
 
-    // Suppression : retourne l'id de l'utilisateur supprimé.
-    public Integer deleteUser(Integer id) {
-        userDao.delete(getUserById(id));
+    // Suppression : ses modèles et évaluations sont supprimés avec lui.
+    public String deleteUser(String id) {
+        User user = getUserById(id);
+        for (Model model : modelDao.findByOwnerId(id, Pageable.unpaged())) {
+            evaluationDao.deleteByModel(model.getId());
+            modelDao.delete(model);
+        }
+        evaluationDao.deleteByAuthorId(id);
+        userDao.delete(user);
         return id;
     }
 
     private void checkRequired(User u) {
         if (isBlank(u.getFirstName()) || isBlank(u.getLastName()) || isBlank(u.getEmail())) {
-            throw badRequest("firstname, lastname and email are required");
+            throw new BodyNotValidException("firstName, lastName and email are required");
+        }
+    }
+
+    private void checkDateOfBirth(User u) {
+        if (u.getDateOfBirth() != null && u.getDateOfBirth().isBefore(LocalDate.of(1900, 1, 1))) {
+            throw new BodyNotValidException("dateOfBirth must be after 01/01/1900");
         }
     }
 
     private boolean isBlank(String s) {
         return s == null || s.isBlank();
-    }
-
-    private ResponseStatusException badRequest(String message) {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
 }

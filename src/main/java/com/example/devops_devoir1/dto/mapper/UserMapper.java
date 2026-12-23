@@ -1,12 +1,11 @@
 package com.example.devops_devoir1.dto.mapper;
 
-import org.springframework.web.bind.annotation.Mapping;
+import com.example.devops_devoir1.dto.UserPreview;
+import com.example.devops_devoir1.model.User;
 
-@Mapper(componentModel = "spring")
 public interface UserMapper {
 
-    UserMapper INSTANCE = Mappers.getMapper(UserMapper.class);
-
-    @Mapping(target = "location", source = "location")
-
+    static UserPreview toPreview(User u) {
+        return new UserPreview(u.getId(), u.getTitle(), u.getFirstName(), u.getLastName(), u.getPicture());
+    }
 }

@@ -1,6 +1,7 @@
 package com.example.devops_devoir1.model;
 
 import com.example.devops_devoir1.dto.EvaluationCreate;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -27,7 +28,8 @@ public class Evaluation {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "author_id")
-    private String author_id;
+    @JsonIgnoreProperties({"email", "organization", "dateOfBirth", "registerDate", "phone", "location"})
+    private User author;
 
     private String model;
 
@@ -35,12 +37,12 @@ public class Evaluation {
     private String publishDate;
 
 
-    public Evaluation(EvaluationCreate evaluationCreate) {
+    public Evaluation(EvaluationCreate evaluationCreate, User author) {
         this.metric = evaluationCreate.getMetric();
         this.value = evaluationCreate.getValue();
         this.datasetName = evaluationCreate.getDatasetName();
         this.comment = evaluationCreate.getComment();
-        this.author_id = evaluationCreate.getAuthor();
+        this.author = author;
         this.model = evaluationCreate.getModel();
     }
 
@@ -59,7 +61,7 @@ public class Evaluation {
                 ", value=" + value +
                 ", datasetName='" + datasetName + '\'' +
                 ", comment='" + comment + '\'' +
-                ", author=" + author_id +
+                ", author=" + author +
                 ", model='" + model + '\'' +
                 ", publishDate='" + publishDate + '\'' +
                 '}';

@@ -7,9 +7,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface EvaluationDao extends JpaRepository<Evaluation, Integer> {
+public interface EvaluationDao extends JpaRepository<Evaluation, String> {
 
-    Page<Evaluation> findByAuthorId(Integer authorId, Pageable pageable);
+    Page<Evaluation> findByAuthorId(String authorId, Pageable pageable);
 
-    Page<Evaluation> findByModelId(Integer modelId, Pageable pageable);
+    Page<Evaluation> findByModel(String model, Pageable pageable);
+
+    void deleteByAuthorId(String authorId);
+
+    void deleteByModel(String model);
 }

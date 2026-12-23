@@ -1,7 +1,5 @@
 package com.example.devops_devoir1.dto;
 
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
@@ -11,7 +9,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.validator.constraints.URL;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -39,18 +36,12 @@ public class ModelCreate {
     private String artifactUrl;
 
     @PositiveOrZero
-    private int downloads = 0;
+    private Integer downloads;
 
-    private List<String> tags = new ArrayList<>();
+    private List<String> tags;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "owner_id")
     private String owner;
 
-
-    public void setTags(List<String> tags) {
-        this.tags = tags == null ? new ArrayList<>() : new ArrayList<>(tags);
-    }
 
     @Override
     public String toString() {
